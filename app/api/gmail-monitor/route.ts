@@ -141,7 +141,6 @@
 //   }
 // }
 
-
 import { NextResponse } from "next/server";
 import { OpenAI } from "openai";
 import { Composio } from "@composio/core";
@@ -184,17 +183,25 @@ export async function GET() {
     console.log("🔍 Starting Gmail monitor...");
 
     const entityId = process.env.COMPOSIO_ENTITY_ID!;
-    const tools = await composio.tools.get(entityId, { toolkits: ["gmail"] });
+    const tools = await composio.tools.get(entityId, {
+      tools: ["GMAIL_LIST_MESSAGES"],
+    });
+    // Loads 1 tool (97% reduction)
 
     console.log(`📧 Loaded ${tools.length} Gmail tools`);
 
     const response = await openai.chat.completions.create({
       model: "gpt-4-turbo-preview",
       messages: [
-        { role: "system", content: "You are a Gmail assistant. When fetching emails, always use maxResults=100 to get as many emails as possible." },
+        {
+          role: "system",
+          content:
+            "You are a Gmail assistant. When fetching emails, always use maxResults=100 to get as many emails as possible.",
+        },
         {
           role: "user",
-          content: 'Fetch unread emails using query "is:unread" with maxResults set to 100.',
+          content:
+            'Fetch unread emails using query "is:unread" with maxResults set to 100.',
         },
       ],
       tools: tools,
@@ -252,14 +259,12 @@ export async function GET() {
       else console.error("Error saving email:", error);
     }
 
-    await supabase
-      .from("agent_runs")
-      .insert({
-        agent_type: "gmail_monitor",
-        status: "completed",
-        input_data: { action: "fetch_unread" },
-        output_data: { emails_found: emails.length, emails_saved: savedCount },
-      });
+    await supabase.from("agent_runs").insert({
+      agent_type: "gmail_monitor",
+      status: "completed",
+      input_data: { action: "fetch_unread" },
+      output_data: { emails_found: emails.length, emails_saved: savedCount },
+    });
 
     console.log(`✅ Saved ${savedCount} emails`);
 
@@ -271,13 +276,11 @@ export async function GET() {
     });
   } catch (error) {
     console.error("❌ Error:", error);
-    await supabase
-      .from("system_logs")
-      .insert({
-        level: "error",
-        message: error instanceof Error ? error.message : "Unknown error",
-        metadata: { error: String(error), context: "gmail_monitor" },
-      });
+    await supabase.from("system_logs").insert({
+      level: "error",
+      message: error instanceof Error ? error.message : "Unknown error",
+      metadata: { error: String(error), context: "gmail_monitor" },
+    });
     return NextResponse.json(
       { success: false, error: String(error) },
       { status: 500 }

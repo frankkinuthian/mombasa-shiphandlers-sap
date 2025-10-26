@@ -10,12 +10,12 @@ async function test() {
 
   console.log("Testing Composio API...");
 
-  // Try getting tools
+  // Try getting specific Gmail tools (optimized)
   const tools = await composio.tools.get(process.env.COMPOSIO_ENTITY_ID!, {
-    toolkits: ["gmail"],
+    tools: ["GMAIL_LIST_MESSAGES", "GMAIL_DOWNLOAD_ATTACHMENT"],
   });
 
-  console.log(`✅ Got ${tools.length} tools`);
+  console.log(`✅ Got ${tools.length} Gmail tools (optimized)`);
   console.log("First tool:", tools[0]);
 }
 
